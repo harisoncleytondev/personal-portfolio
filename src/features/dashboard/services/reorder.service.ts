@@ -5,25 +5,41 @@ export async function reorderItemsService(
   items: ReorderItemDTO[],
   type: ReorderEntityType
 ): Promise<void> {
-  await Promise.all(
-    items.map((item) => {
-      switch (type) {
-        case "project":
-          return prisma.project.update({
+  if (items.length === 0) return;
+
+  switch (type) {
+    case "project":
+      await prisma.$transaction(
+        items.map((item) =>
+          prisma.project.update({
             where: { id: item.id },
             data: { order: item.order },
-          });
-        case "skill":
-          return prisma.skills.update({
+            select: { id: true },
+          })
+        )
+      );
+      return;
+    case "skill":
+      await prisma.$transaction(
+        items.map((item) =>
+          prisma.skills.update({
             where: { id: item.id },
             data: { order: item.order },
-          });
-        case "certificate":
-          return prisma.certificates.update({
+            select: { id: true },
+          })
+        )
+      );
+      return;
+    case "certificate":
+      await prisma.$transaction(
+        items.map((item) =>
+          prisma.certificates.update({
             where: { id: item.id },
             data: { order: item.order },
-          });
-      }
-    })
-  );
+            select: { id: true },
+          })
+        )
+      );
+      return;
+  }
 }

@@ -25,7 +25,10 @@ export async function updateProjectService(
   id: string,
   input: UpdateProjectDTO
 ): Promise<{ found: boolean }> {
-  const existing = await prisma.project.findUnique({ where: { id } });
+  const existing = await prisma.project.findUnique({
+    where: { id },
+    select: { image: true },
+  });
   if (!existing) return { found: false };
 
   const { image: imageBase64, ...projectData } = input;
@@ -47,7 +50,10 @@ export async function updateProjectService(
 }
 
 export async function deleteProjectService(id: string): Promise<{ found: boolean }> {
-  const project = await prisma.project.findUnique({ where: { id } });
+  const project = await prisma.project.findUnique({
+    where: { id },
+    select: { image: true },
+  });
   if (!project) return { found: false };
 
   if (project.image && project.image.length < MAX_STORAGE_KEY_LENGTH) {

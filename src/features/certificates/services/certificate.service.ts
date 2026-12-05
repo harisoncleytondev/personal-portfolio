@@ -9,7 +9,10 @@ export async function updateCertificateService(
   id: string,
   input: UpdateCertificateDTO
 ): Promise<{ found: boolean }> {
-  const existing = await prisma.certificates.findUnique({ where: { id } });
+  const existing = await prisma.certificates.findUnique({
+    where: { id },
+    select: { id: true },
+  });
   if (!existing) return { found: false };
 
   await prisma.certificates.update({

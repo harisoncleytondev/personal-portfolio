@@ -25,7 +25,10 @@ export async function updateSkillService(
   id: string,
   input: UpdateSkillDTO
 ): Promise<{ found: boolean }> {
-  const existing = await prisma.skills.findUnique({ where: { id } });
+  const existing = await prisma.skills.findUnique({
+    where: { id },
+    select: { image: true },
+  });
   if (!existing) return { found: false };
 
   let image = existing.image;
@@ -50,7 +53,10 @@ export async function updateSkillService(
 }
 
 export async function deleteSkillService(id: string): Promise<{ found: boolean }> {
-  const skill = await prisma.skills.findUnique({ where: { id } });
+  const skill = await prisma.skills.findUnique({
+    where: { id },
+    select: { image: true },
+  });
   if (!skill) return { found: false };
 
   if (skill.image && skill.image.length < MAX_STORAGE_KEY_LENGTH) {

@@ -16,12 +16,26 @@ async function resolvePresignedUrl(key: string | null | undefined): Promise<stri
   }
 }
 
+const MAIN_SETTINGS_ID = "main";
+const MAX_LIST_ITEMS = 100;
+
 async function fetchPortfolioDataUncached(): Promise<PortfolioData> {
   const [projects, skills, certificates, settings] = await Promise.all([
-    prisma.project.findMany({ orderBy: { order: "asc" } }),
-    prisma.skills.findMany({ orderBy: { order: "asc" } }),
-    prisma.certificates.findMany({ orderBy: { order: "asc" } }),
-    prisma.settings.findFirst(),
+    prisma.project.findMany({
+      orderBy: { order: "asc" },
+      take: MAX_LIST_ITEMS,
+    }),
+    prisma.skills.findMany({
+      orderBy: { order: "asc" },
+      take: MAX_LIST_ITEMS,
+    }),
+    prisma.certificates.findMany({
+      orderBy: { order: "asc" },
+      take: MAX_LIST_ITEMS,
+    }),
+    prisma.settings.findUnique({
+      where: { id: MAIN_SETTINGS_ID },
+    }),
   ]);
 
   const [projectsWithUrls, skillsWithUrls, cvUrl] = await Promise.all([
