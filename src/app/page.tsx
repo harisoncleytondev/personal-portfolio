@@ -1,6 +1,6 @@
-import { PortfolioClient } from "@/components/portfolio/portfolio-client";
-import { getPortfolioData } from "@/services/portfolio.service";
-import type { PortfolioData } from "@/types/portfolio";
+import { PortfolioClient } from "@/features/portfolio/components/portfolio-client";
+import { getPortfolioData } from "@/features/portfolio/services/portfolio.service";
+import type { PortfolioData } from "@/shared/types/portfolio";
 
 export const revalidate = 300;
 

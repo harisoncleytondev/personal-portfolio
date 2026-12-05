@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
-import { AppSettingsProvider } from "@/contexts/app-settings-context";
-import { QueryProvider } from "@/providers/query-provider";
+import { AppSettingsProvider } from "@/shared/contexts/app-settings-context";
+import { QueryProvider } from "@/shared/providers/query-provider";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://harisoncleyton.tech";

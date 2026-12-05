@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifyRequestAuth } from "@/lib/auth/jwt";
+import { verifyRequestAuth } from "@/infra/auth/jwt";
 
 const PUBLIC_PATHS = [
   "/login",

@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { FaLock, FaServer, FaUser, FaWifi } from "react-icons/fa";
 import { toast } from "sonner";
-import { useLogin } from "@/hooks/use-login";
-import type { LoginDTO } from "@/types/portfolio";
+import { useLogin } from "@/features/auth/hooks/use-login";
+import type { LoginDTO } from "@/shared/types/portfolio";
 
 export default function LoginPage() {
   const { mutate, isPending } = useLogin();

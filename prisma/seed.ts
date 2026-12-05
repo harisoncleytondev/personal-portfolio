@@ -1,4 +1,4 @@
-import { prisma } from "../src/lib/db/prisma";
+import { prisma } from "../src/infra/db/prisma";
 
 async function main() {
   await prisma.settings.upsert({

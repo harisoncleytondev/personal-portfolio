@@ -3,8 +3,8 @@ import {
   AUTH_COOKIE_NAME,
   AUTH_TOKEN_TTL_SECONDS,
   signAdminToken,
-} from "@/lib/auth/jwt";
-import { loginSchema } from "@/lib/validations/login";
+} from "@/infra/auth/jwt";
+import { loginSchema } from "@/features/auth/schemas/login.schema";
 
 export async function POST(req: NextRequest) {
   try {

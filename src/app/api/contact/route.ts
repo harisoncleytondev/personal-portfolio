@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendContactEmail } from "@/lib/mail/mailer";
-import { contactSchema } from "@/lib/validations/contact";
+import { sendContactEmail } from "@/infra/mail/mailer";
+import { contactSchema } from "@/features/contact/schemas/contact.schema";
 
 export async function POST(req: NextRequest) {
   try {

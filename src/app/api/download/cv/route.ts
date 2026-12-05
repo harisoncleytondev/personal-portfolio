@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { storageProvider } from "@/lib/storage/minio";
-import { getCvSettingsService } from "@/services/settings.service";
+import { storageProvider } from "@/infra/storage/minio";
+import { getCvSettingsService } from "@/features/settings/services/settings.service";
 
 const MAX_STORAGE_KEY_LENGTH = 200;
 

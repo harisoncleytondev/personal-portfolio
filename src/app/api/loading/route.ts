@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPortfolioData } from "@/services/portfolio.service";
+import { getPortfolioData } from "@/features/portfolio/services/portfolio.service";
 
 export async function GET() {
   try {
