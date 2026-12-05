@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Toaster } from "sonner";
+import { getSeoSettingsService } from "@/features/settings/services/settings.service";
 import { AppSettingsProvider } from "@/shared/contexts/app-settings-context";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import "./globals.css";
@@ -19,54 +20,64 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://harisoncleyton.tech";
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getSeoSettingsService();
+  const resolvedOgImage = seo.ogImageUrl || "/og.png";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Harison | Desenvolvedor",
-    template: "%s | Harison",
-  },
-  description:
-    "Harison é um desenvolvedor focado em criar soluções modernas, eficientes e bem estruturadas. Conheça seus projetos, experiências e formas de contato.",
-  metadataBase: new URL(siteUrl),
-  alternates: {
-    canonical: siteUrl,
-  },
-  openGraph: {
-    title: "Harison | Desenvolvedor",
-    description:
-      "Portfólio profissional de Harison. Projetos, experiências e contato.",
-    url: siteUrl,
-    siteName: "Harison | Desenvolvedor",
-    images: [
+  return {
+    title: {
+      default: seo.siteTitle,
+      template: `%s | ${seo.authorName}`,
+    },
+    description: seo.siteDescription,
+    keywords: seo.keywords.length > 0 ? seo.keywords : undefined,
+    metadataBase: new URL(seo.siteUrl),
+    alternates: {
+      canonical: seo.siteUrl,
+    },
+    openGraph: {
+      title: seo.ogTitle,
+      description: seo.ogDescription,
+      url: seo.siteUrl,
+      siteName: seo.siteTitle,
+      images: [
+        {
+          url: resolvedOgImage,
+          width: 1200,
+          height: 630,
+          alt: seo.ogTitle,
+        },
+      ],
+      locale: "pt_BR",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.ogTitle,
+      description: seo.ogDescription,
+      creator: seo.twitterHandle || undefined,
+      images: [resolvedOgImage],
+    },
+    authors: [
       {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Harison | Desenvolvedor",
+        name: seo.authorName,
+        url: seo.github || seo.siteUrl,
       },
     ],
-    locale: "pt_BR",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Harison | Desenvolvedor",
-    description: "Portfólio profissional de Harison. Projetos e experiências.",
-    images: ["/og.png"],
-  },
-  authors: [
-    {
-      name: "Harison Cleyton",
-      url: "https://github.com/harisoncleytondev",
+    creator: seo.authorName,
+    robots: {
+      index: seo.robotsIndex,
+      follow: seo.robotsFollow,
+      googleBot: {
+        index: seo.robotsIndex,
+        follow: seo.robotsFollow,
+      },
     },
-  ],
-  creator: "Harison Cleyton",
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+    verification: seo.googleVerification
+      ? { google: seo.googleVerification }
+      : undefined,
+  };
+}
 
 export default function RootLayout({
   children,

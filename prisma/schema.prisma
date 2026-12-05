@@ -8,15 +8,27 @@ datasource db {
 }
 
 model Settings {
-  id          String   @id @default("main")
-  email       String   @default("harisoncleytondev@outlook.com")
-  phone       String   @default("xxxx-xxxx")
-  instagram   String   @default("username")
-  linkedin    String   @default("username")
-  github      String   @default("username")
-  cv          String   @default("")
-  maintenance Boolean  @default(false)
-  updatedAt   DateTime @updatedAt
+  id                 String   @id @default("main")
+  email              String   @default("harisoncleytondev@outlook.com")
+  phone              String   @default("xxxx-xxxx")
+  instagram          String   @default("username")
+  linkedin           String   @default("username")
+  github             String   @default("username")
+  cv                 String   @default("")
+  maintenance        Boolean  @default(false)
+  siteTitle          String   @default("Harison | Desenvolvedor")
+  siteDescription    String   @default("Harison é um desenvolvedor focado em criar soluções modernas, eficientes e bem estruturadas. Conheça seus projetos, experiências e formas de contato.")
+  siteUrl            String   @default("https://harisoncleyton.tech")
+  keywords           String[] @default([])
+  authorName         String   @default("Harison Cleyton")
+  ogTitle            String   @default("Harison | Desenvolvedor")
+  ogDescription      String   @default("Portfólio profissional de Harison. Projetos, experiências e contato.")
+  ogImage            String   @default("")
+  twitterHandle      String   @default("")
+  robotsIndex        Boolean  @default(true)
+  robotsFollow       Boolean  @default(true)
+  googleVerification String   @default("")
+  updatedAt          DateTime @updatedAt
 }
 
 model Project {

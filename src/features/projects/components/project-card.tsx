@@ -69,7 +69,7 @@ export function ProjectCard({
             <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]/90" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]/90" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]/90" />
-            <span className="ml-2 text-[11px] text-[#5c5c76] font-mono truncate">
+            <span className="ml-2 text-[11px] text-[#8b8ba7] font-mono truncate">
               {imageUrl ? "preview" : "terminal"} — {slug}
             </span>
           </div>
@@ -106,7 +106,7 @@ export function ProjectCard({
           <div>
             <div className="flex items-center gap-2 mb-3">
               <VscTerminalBash className="text-[#7c3aed] text-sm" />
-              <span className="font-mono text-xs text-[#5c5c76]">
+              <span className="font-mono text-xs text-[#8b8ba7]">
                 ./projeto_{String(index + 1).padStart(2, "0")}
               </span>
             </div>

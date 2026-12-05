@@ -10,6 +10,7 @@ export type SkillWithMedia = Skills & {
 
 export type SettingsWithMedia = Settings & {
   cvUrl: string | null;
+  ogImageUrl: string | null;
 };
 
 export interface PortfolioData {

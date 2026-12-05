@@ -20,6 +20,7 @@ function formatIssuedDate(date: Date | string): string {
   return new Date(date).toLocaleDateString("pt-BR", {
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -52,7 +53,7 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-xl">
-            <p className="font-mono text-xs text-[#7c3aed] mb-2">
+            <p className="font-mono text-xs text-[#a78bfa] mb-2">
               ~/portfolio/certificates
             </p>
             <h2 className="font-sans text-3xl sm:text-4xl font-bold text-[#ececf2] tracking-tight">
@@ -118,7 +119,7 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
                     >
                       {cert.completed ? "Concluído" : "Em andamento"}
                     </span>
-                    <span className="font-mono text-[11px] text-[#5c5c76]">
+                    <span className="font-mono text-[11px] text-[#8b8ba7]">
                       {formatIssuedDate(cert.issuedAt)}
                     </span>
                   </div>
