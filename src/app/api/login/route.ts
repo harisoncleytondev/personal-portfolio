@@ -1,21 +1,26 @@
-import jwt from "jsonwebtoken";
 import { NextRequest, NextResponse } from "next/server";
-
-export interface NextRequestLoginDTO {
-  username: string;
-  password: string;
-}
+import {
+  AUTH_COOKIE_NAME,
+  AUTH_TOKEN_TTL_SECONDS,
+  signAdminToken,
+} from "@/infra/auth/jwt";
+import { loginSchema } from "@/features/auth/schemas/login.schema";
 
 export async function POST(req: NextRequest) {
   try {
-    let body: NextRequestLoginDTO;
+    let rawBody: unknown;
     try {
-      body = await req.json();
+      rawBody = await req.json();
     } catch {
       return NextResponse.json({ message: "Body inválido" }, { status: 400 });
     }
 
-    const { username, password } = body;
+    const parsed = loginSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json({ message: "Credenciais inválidas." }, { status: 400 });
+    }
+
+    const { username, password } = parsed.data;
 
     if (!process.env.LOGIN_USER || !process.env.LOGIN_PASS) {
       return NextResponse.json(
@@ -41,21 +46,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const token = jwt.sign({ role: "admin" }, process.env.JWT_SECRET, {
-      expiresIn: "20m",
-    });
+    const token = await signAdminToken();
 
-    const res = NextResponse.json({ token });
-    res.cookies.set("token", token, {
+    const res = NextResponse.json({ authenticated: true });
+    res.cookies.set(AUTH_COOKIE_NAME, token, {
       httpOnly: true,
-      maxAge: 60 * 20,
+      maxAge: AUTH_TOKEN_TTL_SECONDS,
       path: "/",
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
     });
 
     return res;
-  } catch {
+  } catch (error) {
+    console.error("Failed to authenticate user:", error);
     return NextResponse.json({ message: "Erro ao validar." }, { status: 500 });
   }
 }

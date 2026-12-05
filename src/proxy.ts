@@ -1,47 +1,41 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
+import { verifyRequestAuth } from "@/infra/auth/jwt";
+
+const PUBLIC_PATHS = [
+  "/login",
+  "/api/login",
+  "/api/loading",
+  "/api/contact",
+  "/api/download/cv",
+  "/_next",
+  "/favicon.ico",
+];
+
+function isPublicPath(pathname: string): boolean {
+  if (pathname === "/") return true;
+  return PUBLIC_PATHS.some((prefix) => pathname.startsWith(prefix));
+}
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  if (
-    pathname === "/" ||
-    pathname.startsWith("/login") ||
-    pathname.startsWith("/api/login") ||
-    pathname.startsWith("/api/loading") ||
-    pathname.startsWith("/api/contact") ||
-    pathname.startsWith("/api/download/cv") ||
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/favicon.ico")
-  ) {
+  if (isPublicPath(pathname)) {
     return NextResponse.next();
   }
 
-  const token = req.cookies.get("token")?.value;
-
-  const denyAccess = () => {
-    if (pathname.startsWith("/api")) {
-      return NextResponse.json({ message: "Não autorizado." }, { status: 401 });
-    }
-
-    return NextResponse.redirect(new URL("/login", req.url));
-  };
-
-  if (!token) {
-    return denyAccess();
-  }
-
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    await jwtVerify(token, secret);
+  const isAuthenticated = await verifyRequestAuth(req);
+  if (isAuthenticated) {
     return NextResponse.next();
-  } catch (error) {
-    return denyAccess();
   }
+
+  if (pathname.startsWith("/api")) {
+    return NextResponse.json({ message: "Não autorizado." }, { status: 401 });
+  }
+
+  return NextResponse.redirect(new URL("/login", req.url));
 }
 
 export const config = {
-  // pega tds as rotas menos estaticas.
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
