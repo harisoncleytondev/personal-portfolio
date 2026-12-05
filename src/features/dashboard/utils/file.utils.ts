@@ -11,7 +11,7 @@ export function fileToBase64(file: File): Promise<string> {
 }
 
 export const DASHBOARD_INPUT_CLASS =
-  "w-full bg-[#0f0f1a] p-3 border border-[#2a2a40] outline-none text-sm text-[#e8e8ed] focus:border-[#7c3aed] transition-colors font-mono placeholder:text-[#555570]";
+  "w-full rounded-md bg-[#08080e] p-3 border border-[#2c2c42] outline-none text-sm text-[#ececf2] focus:border-[#7c3aed] transition-colors font-sans placeholder:text-[#5c5c76]";
 
 export const DASHBOARD_FILE_INPUT_CLASS =
-  "w-full bg-[#0f0f1a] p-2 border border-[#2a2a40] text-sm text-[#e8e8ed] file:mr-4 file:py-2 file:px-4 file:border-0 file:text-xs file:font-mono file:bg-[#7c3aed]/20 file:text-[#7c3aed] hover:file:bg-[#7c3aed]/30 font-mono";
+  "w-full rounded-md bg-[#08080e] p-2 border border-[#2c2c42] text-xs text-[#ececf2] file:mr-4 file:py-2 file:px-3.5 file:rounded file:border-0 file:text-xs file:font-mono file:bg-[#7c3aed]/20 file:text-[#c4b5fd] hover:file:bg-[#7c3aed]/30 font-mono";

@@ -19,17 +19,19 @@ export function SidebarButton({
   label,
   onSelect,
 }: SidebarButtonProps) {
+  const isActive = activeTab === id;
+
   return (
     <button
       type="button"
       onClick={() => onSelect(id)}
-      className={`w-full flex items-center gap-3 px-6 py-4 transition-all duration-200 border-l-2 font-mono text-xs uppercase tracking-[0.1em] ${
-        activeTab === id
-          ? "bg-[#1a1a28] border-l-[#7c3aed] text-[#e8e8ed]"
-          : "border-l-transparent text-[#555570] hover:text-[#8888a0] hover:bg-[#0f0f1a]"
+      className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-md transition-colors font-mono text-xs ${
+        isActive
+          ? "bg-[#7c3aed]/15 text-[#ececf2] border border-[#7c3aed]/35"
+          : "text-[#9898b0] hover:text-[#ececf2] hover:bg-[#161625] border border-transparent"
       }`}
     >
-      <Icon className="text-sm" />
+      <Icon className={`text-sm ${isActive ? "text-[#7c3aed]" : ""}`} />
       <span>{label}</span>
     </button>
   );

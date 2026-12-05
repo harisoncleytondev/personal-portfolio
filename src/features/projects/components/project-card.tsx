@@ -28,53 +28,19 @@ Authorization: Bearer ****
 }`,
   `func handleRequest(w http.ResponseWriter, r *http.Request) {
   ctx := r.Context()
-  result, err := db.Projects.
-    Find(ctx, bson.M{
-      "status": "active",
-    })
+  result, err := db.Projects.Find(ctx, bson.M{"status": "active"})
   if err != nil {
     log.Fatal(err)
   }
-  json.NewEncoder(w).
-    Encode(result)
+  json.NewEncoder(w).Encode(result)
 }`,
   `class ProjectService {
   @Cacheable("projects")
   async findAll(): Promise<Project[]> {
     return this.prisma.project.findMany({
-      include: {
-        techStack: true,
-        metrics: true,
-      },
-      orderBy: { priority: "desc" },
+      orderBy: { order: "asc" },
     });
   }
-}`,
-  `spring:
-  data:
-    mongodb:
-      uri: \${MONGO_URI}
-      database: portfolio
-  cache:
-    type: redis
-    redis:
-      ttl: 3600
-      enabled: true
-server:
-  compression: enabled
-  rate-limit: 100/1m`,
-  `model Project {
-  id        String   @id @default(auto())
-  title     String
-  stack     String[]
-  metrics   Metrics?
-  status    Status   @default(ACTIVE)
-  createdAt DateTime @default(now())
-}
-
-enum Status {
-  ACTIVE
-  ARCHIVED
 }`,
 ] as const;
 
@@ -92,24 +58,24 @@ export function ProjectCard({
   const snippet = CODE_SNIPPETS[index % CODE_SNIPPETS.length];
 
   return (
-    <article className="group w-full bg-[#0f0f1a] border border-[#1e1e30] hover:border-[#7c3aed]/40 transition-colors duration-500">
-      <div className="flex flex-col lg:flex-row lg:h-72">
+    <article className="group w-full rounded-lg overflow-hidden bg-[#0f0f1a] border border-[#1d1d2e] hover:border-[#7c3aed]/50 transition-colors">
+      <div className="flex flex-col lg:flex-row lg:min-h-[300px]">
         <div
-          className={`relative w-full lg:w-1/2 h-56 lg:h-full bg-[#08080e] ${
-            isEven ? "lg:order-1" : "lg:order-2"
+          className={`relative w-full lg:w-1/2 h-60 lg:h-auto bg-[#08080e] border-b lg:border-b-0 border-[#1d1d2e] ${
+            isEven ? "lg:order-1 lg:border-r" : "lg:order-2 lg:border-l"
           }`}
         >
-          <div className="flex items-center gap-1.5 px-4 py-2.5 bg-[#0a0a12] border-b border-[#1a1a28]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
-            <span className="ml-2 text-[10px] text-[#555570] font-mono">
+          <div className="flex items-center gap-1.5 px-4 py-2.5 bg-[#0b0b14] border-b border-[#1d1d2e]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]/90" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]/90" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]/90" />
+            <span className="ml-2 text-[11px] text-[#5c5c76] font-mono truncate">
               {imageUrl ? "preview" : "terminal"} — {slug}
             </span>
           </div>
 
           {imageUrl ? (
-            <div className="relative w-full h-[calc(100%-36px)] bg-[#08080e]">
+            <div className="relative w-full h-[calc(100%-37px)] bg-[#08080e]">
               <Image
                 src={imageUrl}
                 alt={title}
@@ -119,78 +85,71 @@ export function ProjectCard({
               />
             </div>
           ) : (
-            <div className="p-4 font-mono text-[11px] leading-relaxed overflow-hidden h-[calc(100%-36px)]">
+            <div className="p-5 font-mono text-[11px] leading-relaxed overflow-hidden h-[calc(100%-37px)]">
               <pre className="text-[#22c55e] whitespace-pre-wrap m-0">
-                <span className="text-[#555570]">$ </span>
-                <span className="text-[#e8e8ed]">cat ./arch/{slug}.api</span>
+                <span className="text-[#5c5c76]">$ </span>
+                <span className="text-[#ececf2]">cat ./arch/{slug}.api</span>
                 {"\n\n"}
                 <code>{snippet}</code>
                 {"\n\n"}
-                <span className="text-[#555570]">$ </span>
-                <span className="text-[#e8e8ed]">
-                  curl -s https://api.harisoncleyton.tech/health
-                </span>
-                {"\n"}
                 <span className="text-[#22c55e]">✓ 200 OK</span>
-                <span className="animate-cursor-blink text-[#e8e8ed]">▌</span>
               </pre>
             </div>
           )}
         </div>
 
         <div
-          className={`relative w-full lg:w-1/2 px-7 py-6 flex flex-col justify-center bg-[#0f0f1a] ${
+          className={`w-full lg:w-1/2 p-7 flex flex-col justify-between bg-[#0f0f1a] ${
             isEven ? "lg:order-2" : "lg:order-1"
           }`}
         >
-          <div className="flex items-center gap-2 mb-2.5">
-            <VscTerminalBash className="text-[#7c3aed] text-sm" />
-            <span className="font-mono text-[10px] text-[#555570] tracking-[0.15em] uppercase">
-              ./projeto_{String(index + 1).padStart(2, "0")}
-            </span>
-          </div>
-
-          <h3 className="font-mono text-lg lg:text-xl font-bold text-[#e8e8ed] leading-snug">
-            <span className="text-[#7c3aed]">$</span> {title}
-          </h3>
-
-          <p className="font-mono text-[12px] text-[#8888a0] leading-relaxed mt-2.5 line-clamp-2">
-            <span className="text-[#555570]">{"//"}</span> {description}
-          </p>
-
-          <div className="flex flex-wrap gap-1.5 mt-3">
-            {languages.map((tag) => (
-              <span
-                key={tag}
-                className="font-mono text-[10px] px-2.5 py-1 bg-[#1a1a28] text-[#7c3aed] border border-[#2a2a40]"
-              >
-                #{tag.toLowerCase()}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <VscTerminalBash className="text-[#7c3aed] text-sm" />
+              <span className="font-mono text-xs text-[#5c5c76]">
+                ./projeto_{String(index + 1).padStart(2, "0")}
               </span>
-            ))}
+            </div>
+
+            <h3 className="font-sans text-xl lg:text-2xl font-bold text-[#ececf2] tracking-tight">
+              {title}
+            </h3>
+
+            <p className="font-sans text-sm text-[#9898b0] leading-relaxed mt-3">
+              {description}
+            </p>
+
+            <div className="flex flex-wrap gap-1.5 mt-5">
+              {languages.map((tag) => (
+                <span
+                  key={tag}
+                  className="font-mono text-[11px] px-2.5 py-1 rounded bg-[#161625] text-[#c4b5fd] border border-[#2c2c42]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 mt-4 pt-4 border-t border-[#1a1a28]">
+          <div className="flex items-center gap-3 mt-6 pt-5 border-t border-[#1d1d2e]">
             <a
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-[10px] px-4 py-2 bg-[#7c3aed] text-[#e8e8ed] hover:bg-[#6d28d9] active:scale-[0.97] transition-all duration-200 flex items-center gap-2 uppercase tracking-[0.1em]"
+              className="font-mono text-xs font-medium px-4 py-2 rounded-md bg-[#7c3aed] text-[#ececf2] hover:bg-[#6d28d9] active:scale-[0.98] transition-all inline-flex items-center gap-2"
             >
-              <FaExternalLinkAlt className="text-[8px]" />
-              Live
+              <FaExternalLinkAlt className="text-[10px]" />
+              Ver projeto
             </a>
             <a
               href={urlRepository}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-[10px] px-4 py-2 border border-[#2a2a40] text-[#8888a0] hover:text-[#e8e8ed] hover:border-[#555570] active:scale-[0.97] transition-all duration-200 flex items-center gap-2 uppercase tracking-[0.1em]"
+              className="font-mono text-xs font-medium px-4 py-2 rounded-md border border-[#2c2c42] text-[#9898b0] hover:text-[#ececf2] hover:border-[#7c3aed]/50 active:scale-[0.98] transition-all inline-flex items-center gap-2"
             >
-              <FaGithub className="text-xs" />
-              Source
+              <FaGithub className="text-sm" />
+              Código
             </a>
-            <span className="ml-auto font-mono text-[9px] text-[#555570]">
-              [{languages.length} tech{languages.length !== 1 ? "s" : ""}]
-            </span>
           </div>
         </div>
       </div>

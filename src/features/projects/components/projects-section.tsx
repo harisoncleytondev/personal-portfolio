@@ -9,47 +9,39 @@ interface ProjectsSectionProps {
 }
 
 export function ProjectsSection({ projects }: ProjectsSectionProps) {
-  const [visibleProjects, setVisibleProjects] = useState(2);
+  const [visibleProjects, setVisibleProjects] = useState(3);
 
   return (
     <section
       id="page-projects"
-      className="relative py-16 px-8 bg-[#08080e] overflow-hidden"
+      className="relative py-24 px-6 border-t border-[#1d1d2e] bg-[#08080e]"
     >
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#7c3aed]/20 to-transparent pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#7c3aed]/10 to-transparent pointer-events-none" />
-
-      <div className="relative max-w-6xl mx-auto">
-        <div className="text-center mb-10">
-          <span className="font-mono text-[10px] text-[#555570] tracking-[0.3em] uppercase">
+      <div className="max-w-6xl mx-auto">
+        <div className="mb-12 max-w-2xl">
+          <p className="font-mono text-xs text-[#7c3aed] mb-2">
             ~/portfolio/projects
-          </span>
-          <h2 className="font-mono text-3xl md:text-4xl font-bold text-[#e8e8ed] mt-3">
-            <span className="text-[#7c3aed]">$</span> Projetos
-            <span className="text-[#555570]"> —n {projects.length}</span>
+          </p>
+          <h2 className="font-sans text-3xl sm:text-4xl font-bold text-[#ececf2] tracking-tight">
+            Projetos em destaque
           </h2>
-          <p className="font-mono text-xs text-[#555570] mt-3 max-w-lg mx-auto">
-            # sistemas distribuídos, apis resilientes e arquiteturas escaláveis
+          <p className="font-sans text-sm sm:text-base text-[#9898b0] mt-3 leading-relaxed">
+            Sistemas distribuídos, APIs resilientes e aplicações desenvolvidas
+            com foco em performance e arquitetura limpa.
           </p>
         </div>
 
-        <div className="flex flex-col gap-5 max-w-5xl mx-auto">
+        <div className="flex flex-col gap-6">
           {projects.slice(0, visibleProjects).map((project, index) => (
-            <div
+            <ProjectCard
               key={project.id}
-              className="animate-fade-in-up"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <ProjectCard
-                index={index}
-                description={project.description}
-                languages={project.languages}
-                title={project.title}
-                url={project.url}
-                urlRepository={project.urlRepository}
-                imageUrl={project.imageUrl}
-              />
-            </div>
+              index={index}
+              description={project.description}
+              languages={project.languages}
+              title={project.title}
+              url={project.url}
+              urlRepository={project.urlRepository}
+              imageUrl={project.imageUrl}
+            />
           ))}
         </div>
 
@@ -57,10 +49,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
           <div className="flex justify-center mt-10">
             <button
               type="button"
-              onClick={() => setVisibleProjects((prev) => prev + 1)}
-              className="font-mono text-xs px-6 py-3 bg-transparent border border-[#2a2a40] text-[#8888a0] hover:text-[#22c55e] hover:border-[#22c55e]/50 active:scale-[0.97] transition-all duration-200 tracking-[0.1em] uppercase"
+              onClick={() => setVisibleProjects((prev) => prev + 2)}
+              className="font-mono text-xs px-6 py-3 rounded-md bg-[#0f0f1a] border border-[#2c2c42] text-[#ececf2] hover:border-[#7c3aed]/60 hover:bg-[#161625] active:scale-[0.98] transition-all"
             >
-              <span className="text-[#555570]">$</span> ./load_next.sh
+              <span className="text-[#7c3aed]">$</span> ./load_more.sh
             </button>
           </div>
         )}

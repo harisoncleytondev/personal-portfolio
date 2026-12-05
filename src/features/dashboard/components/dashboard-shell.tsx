@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import {
@@ -21,17 +22,26 @@ import { SettingsTab } from "@/features/settings/components/settings-tab";
 import { SidebarButton, type DashboardTabId } from "./sidebar-button";
 
 const ProjectsTab = dynamic(
-  () => import("@/features/projects/components/projects-tab").then((mod) => mod.ProjectsTab),
+  () =>
+    import("@/features/projects/components/projects-tab").then(
+      (mod) => mod.ProjectsTab
+    ),
   { ssr: false }
 );
 
 const SkillsTab = dynamic(
-  () => import("@/features/skills/components/skills-tab").then((mod) => mod.SkillsTab),
+  () =>
+    import("@/features/skills/components/skills-tab").then(
+      (mod) => mod.SkillsTab
+    ),
   { ssr: false }
 );
 
 const CertificatesTab = dynamic(
-  () => import("@/features/certificates/components/certificates-tab").then((mod) => mod.CertificatesTab),
+  () =>
+    import("@/features/certificates/components/certificates-tab").then(
+      (mod) => mod.CertificatesTab
+    ),
   { ssr: false }
 );
 
@@ -54,19 +64,19 @@ export function DashboardShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08080e] text-[#e8e8ed] flex flex-col md:flex-row">
-      <aside className="w-full md:w-64 bg-[#0a0a12] border-b md:border-b-0 md:border-r border-[#1a1a28] flex flex-col justify-between">
+    <div className="min-h-screen bg-[#08080e] text-[#ececf2] flex flex-col md:flex-row">
+      <aside className="w-full md:w-64 bg-[#0b0b14] border-b md:border-b-0 md:border-r border-[#1d1d2e] flex flex-col justify-between">
         <div>
-          <div className="p-6 border-b border-[#1a1a28]">
-            <p className="font-mono text-xs text-[#555570] uppercase tracking-[0.2em]">
-              ~/admin
-            </p>
-            <h1 className="font-mono text-lg font-bold text-[#e8e8ed] mt-1">
-              <span className="text-[#7c3aed]">$</span> Dashboard
+          <div className="p-6 border-b border-[#1d1d2e]">
+            <Link href="/" className="font-mono text-xs text-[#7c3aed] hover:underline">
+              ~/portfolio
+            </Link>
+            <h1 className="font-sans text-lg font-bold text-[#ececf2] mt-1">
+              Painel Admin
             </h1>
           </div>
 
-          <nav className="py-2">
+          <nav className="p-3 space-y-1">
             <SidebarButton
               id="settings"
               activeTab={activeTab}
@@ -98,11 +108,11 @@ export function DashboardShell() {
           </nav>
         </div>
 
-        <div className="p-4 border-t border-[#1a1a28]">
+        <div className="p-4 border-t border-[#1d1d2e]">
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 py-3 border border-[#2a2a40] text-[#8888a0] hover:text-red-400 hover:border-red-400/50 font-mono text-xs uppercase tracking-[0.1em] transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-md border border-[#2c2c42] text-[#9898b0] hover:text-red-400 hover:border-red-400/50 font-mono text-xs transition-colors"
           >
             <FaSignOutAlt /> Sair
           </button>

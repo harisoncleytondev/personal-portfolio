@@ -24,7 +24,7 @@ export function FooterSection({
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const toastId = toast.loading("Enviando email...");
+    const toastId = toast.loading("Enviando mensagem...");
     const formData = new FormData(form);
     const name = String(formData.get("name") || "");
     const senderEmail = String(formData.get("email") || "");
@@ -34,11 +34,13 @@ export function FooterSection({
       { name, email: senderEmail, message },
       {
         onSuccess: () => {
-          toast.success("Email enviado com sucesso!", { id: toastId });
+          toast.success("Mensagem enviada com sucesso!", { id: toastId });
           form.reset();
         },
         onError: () =>
-          toast.error("Ops! Não foi possível enviar o email.", { id: toastId }),
+          toast.error("Não foi possível enviar a mensagem. Tente novamente.", {
+            id: toastId,
+          }),
       }
     );
   };
@@ -50,49 +52,46 @@ export function FooterSection({
   return (
     <footer
       id="page-contact"
-      className="bg-[#08080e] pt-16 pb-10 px-8 border-t border-[#1a1a28]"
+      className="bg-[#08080e] pt-24 pb-12 px-6 border-t border-[#1d1d2e]"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-10">
-          <span className="font-mono text-[10px] text-[#555570] tracking-[0.3em] uppercase">
-            ~/portfolio/contact
-          </span>
-          <h2 className="font-mono text-3xl md:text-4xl font-bold text-[#e8e8ed] mt-3">
-            <span className="text-[#7c3aed]">$</span> Contato
-            <span className="text-[#555570]"> —send</span>
-          </h2>
-          <p className="font-mono text-xs text-[#555570] mt-3 max-w-lg mx-auto">
-            # estou aberto a novas oportunidades e parcerias
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 max-w-5xl mx-auto">
-          <div className="lg:col-span-2 flex flex-col gap-8">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-[#0f0f1a] border border-[#2a2a40] flex items-center justify-center">
-                <FaEnvelope className="text-[#7c3aed] text-lg" />
-              </div>
-              <div>
-                <span className="font-mono text-[10px] text-[#555570] uppercase tracking-[0.2em]">
-                  email
-                </span>
-                <p className="font-mono text-sm text-[#e8e8ed] mt-0.5">
-                  {email}
-                </p>
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
+          <div className="lg:col-span-2 flex flex-col justify-between gap-8">
+            <div>
+              <p className="font-mono text-xs text-[#7c3aed] mb-2">
+                ~/portfolio/contact
+              </p>
+              <h2 className="font-sans text-3xl sm:text-4xl font-bold text-[#ececf2] tracking-tight">
+                Vamos conversar
+              </h2>
+              <p className="font-sans text-sm sm:text-base text-[#9898b0] mt-3 leading-relaxed">
+                Aberto a oportunidades de engenharia backend, projetos sob
+                demanda e parcerias técnicas.
+              </p>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <span className="font-mono text-[10px] text-[#555570] uppercase tracking-[0.2em]">
-                redes
-              </span>
-              <div className="flex gap-3">
+            <div className="space-y-6">
+              <div className="flex items-center gap-4 p-4 rounded-lg bg-[#0f0f1a] border border-[#1d1d2e]">
+                <div className="w-10 h-10 rounded-md bg-[#161625] border border-[#2c2c42] flex items-center justify-center shrink-0">
+                  <FaEnvelope className="text-[#7c3aed] text-base" />
+                </div>
+                <div className="min-w-0">
+                  <span className="font-mono text-[11px] text-[#5c5c76]">
+                    email
+                  </span>
+                  <p className="font-mono text-sm text-[#ececf2] truncate">
+                    {email}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-2.5">
                 <a
                   href={whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"
-                  className="w-10 h-10 border border-[#2a2a40] flex items-center justify-center text-[#555570] hover:text-[#22c55e] hover:border-[#22c55e]/50 transition-all"
+                  className="w-10 h-10 rounded-md border border-[#2c2c42] bg-[#0f0f1a] flex items-center justify-center text-[#9898b0] hover:text-[#22c55e] hover:border-[#22c55e]/50 transition-colors"
                 >
                   <FaWhatsapp className="text-lg" />
                 </a>
@@ -101,7 +100,7 @@ export function FooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
-                  className="w-10 h-10 border border-[#2a2a40] flex items-center justify-center text-[#555570] hover:text-[#e8e8ed] hover:border-[#e8e8ed]/30 transition-all"
+                  className="w-10 h-10 rounded-md border border-[#2c2c42] bg-[#0f0f1a] flex items-center justify-center text-[#9898b0] hover:text-[#ececf2] hover:border-[#7c3aed]/50 transition-colors"
                 >
                   <IoLogoGithub className="text-lg" />
                 </a>
@@ -110,7 +109,7 @@ export function FooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="w-10 h-10 border border-[#2a2a40] flex items-center justify-center text-[#555570] hover:text-[#e8e8ed] hover:border-[#e8e8ed]/30 transition-all"
+                  className="w-10 h-10 rounded-md border border-[#2c2c42] bg-[#0f0f1a] flex items-center justify-center text-[#9898b0] hover:text-[#ececf2] hover:border-[#7c3aed]/50 transition-colors"
                 >
                   <IoLogoLinkedin className="text-lg" />
                 </a>
@@ -119,7 +118,7 @@ export function FooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="w-10 h-10 border border-[#2a2a40] flex items-center justify-center text-[#555570] hover:text-[#e8e8ed] hover:border-[#e8e8ed]/30 transition-all"
+                  className="w-10 h-10 rounded-md border border-[#2c2c42] bg-[#0f0f1a] flex items-center justify-center text-[#9898b0] hover:text-[#ececf2] hover:border-[#7c3aed]/50 transition-colors"
                 >
                   <IoLogoInstagram className="text-lg" />
                 </a>
@@ -129,69 +128,75 @@ export function FooterSection({
 
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-3 bg-[#0f0f1a] border border-[#1e1e30] p-6 flex flex-col gap-4"
+            className="lg:col-span-3 rounded-lg bg-[#0f0f1a] border border-[#1d1d2e] p-6 sm:p-8 flex flex-col gap-5"
           >
-            <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 bg-[#22c55e]" />
-              <span className="font-mono text-[10px] text-[#555570]">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#1d1d2e]">
+              <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
+              <span className="font-mono text-xs text-[#9898b0]">
                 SEND_MAIL.sh
               </span>
             </div>
 
-            <div>
-              <label className="font-mono text-[9px] text-[#555570] uppercase tracking-[0.15em]">
-                --name
-              </label>
-              <input
-                name="name"
-                type="text"
-                required
-                placeholder="Digite seu nome"
-                className="w-full mt-1 bg-[#08080e] border border-[#2a2a40] px-3 py-2.5 font-mono text-xs text-[#e8e8ed] outline-none focus:border-[#7c3aed]/50 transition-colors placeholder:text-[#555570]"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="font-mono text-xs text-[#9898b0] block mb-1.5">
+                  Nome
+                </label>
+                <input
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Seu nome"
+                  className="w-full rounded-md bg-[#08080e] border border-[#2c2c42] px-3.5 py-2.5 font-sans text-sm text-[#ececf2] outline-none focus:border-[#7c3aed] transition-colors placeholder:text-[#5c5c76]"
+                />
+              </div>
+
+              <div>
+                <label className="font-mono text-xs text-[#9898b0] block mb-1.5">
+                  Email
+                </label>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="seu@email.com"
+                  className="w-full rounded-md bg-[#08080e] border border-[#2c2c42] px-3.5 py-2.5 font-sans text-sm text-[#ececf2] outline-none focus:border-[#7c3aed] transition-colors placeholder:text-[#5c5c76]"
+                />
+              </div>
             </div>
 
             <div>
-              <label className="font-mono text-[9px] text-[#555570] uppercase tracking-[0.15em]">
-                --email
-              </label>
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="seu@email.com"
-                className="w-full mt-1 bg-[#08080e] border border-[#2a2a40] px-3 py-2.5 font-mono text-xs text-[#e8e8ed] outline-none focus:border-[#7c3aed]/50 transition-colors placeholder:text-[#555570]"
-              />
-            </div>
-
-            <div>
-              <label className="font-mono text-[9px] text-[#555570] uppercase tracking-[0.15em]">
-                --message
+              <label className="font-mono text-xs text-[#9898b0] block mb-1.5">
+                Mensagem
               </label>
               <textarea
                 name="message"
                 required
-                rows={3}
-                placeholder="Como posso ajudar?"
-                className="w-full mt-1 bg-[#08080e] border border-[#2a2a40] px-3 py-2.5 font-mono text-xs text-[#e8e8ed] outline-none focus:border-[#7c3aed]/50 transition-colors placeholder:text-[#555570] resize-none"
+                rows={4}
+                placeholder="Conte um pouco sobre o projeto ou oportunidade..."
+                className="w-full rounded-md bg-[#08080e] border border-[#2c2c42] px-3.5 py-2.5 font-sans text-sm text-[#ececf2] outline-none focus:border-[#7c3aed] transition-colors placeholder:text-[#5c5c76] resize-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={isPending}
-              className="font-mono text-[10px] px-4 py-3 bg-[#7c3aed] text-[#e8e8ed] hover:bg-[#6d28d9] active:scale-[0.98] transition-all tracking-[0.1em] uppercase flex items-center justify-center gap-2 mt-1 disabled:opacity-60"
+              className="font-mono text-xs font-medium px-5 py-3 rounded-md bg-[#7c3aed] text-[#ececf2] hover:bg-[#6d28d9] active:scale-[0.99] transition-all inline-flex items-center justify-center gap-2 disabled:opacity-60"
             >
-              <FaPaperPlane className="text-[10px]" />$ ./send_email.sh
+              <FaPaperPlane className="text-[11px]" />
+              {isPending ? "Enviando..." : "Enviar mensagem"}
             </button>
           </form>
         </div>
 
-        <div className="mt-16 pt-6 border-t border-[#1a1a28] text-center">
-          <p className="font-mono text-[10px] text-[#555570]">
+        <div className="mt-16 pt-6 border-t border-[#1d1d2e] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-[#5c5c76]">
+          <p>
             <span className="text-[#7c3aed]">©</span> {new Date().getFullYear()}{" "}
-            — Até mais leitor curioso
-            <span className="animate-cursor-blink text-[#e8e8ed]"> ▌</span>
+            Harison Cleyton
+          </p>
+          <p>
+            Até mais, leitor curioso{" "}
+            <span className="animate-cursor-blink text-[#ececf2]">▌</span>
           </p>
         </div>
       </div>
