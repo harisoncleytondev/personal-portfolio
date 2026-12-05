@@ -38,7 +38,7 @@ async function fetchPortfolioDataUncached(): Promise<PortfolioData> {
     }),
   ]);
 
-  const [projectsWithUrls, skillsWithUrls, cvUrl] = await Promise.all([
+  const [projectsWithUrls, skillsWithUrls, cvUrl, ogImageUrl] = await Promise.all([
     Promise.all(
       projects.map(async (project) => ({
         ...project,
@@ -52,10 +52,11 @@ async function fetchPortfolioDataUncached(): Promise<PortfolioData> {
       }))
     ),
     resolvePresignedUrl(settings?.cv),
+    resolvePresignedUrl(settings?.ogImage),
   ]);
 
   return {
-    settings: settings ? { ...settings, cvUrl } : null,
+    settings: settings ? { ...settings, cvUrl, ogImageUrl } : null,
     projects: projectsWithUrls,
     skills: skillsWithUrls,
     certificates,
