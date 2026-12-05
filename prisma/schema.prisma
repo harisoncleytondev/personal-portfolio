@@ -1,20 +1,14 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mongodb"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 model Settings {
-  id          String   @id @map("_id")
+  id          String   @id @default("main")
   email       String   @default("harisoncleytondev@outlook.com")
   phone       String   @default("xxxx-xxxx")
   instagram   String   @default("username")
@@ -25,9 +19,8 @@ model Settings {
   updatedAt   DateTime @updatedAt
 }
 
-
 model Project {
-  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  id            String   @id @default(cuid())
   title         String
   description   String
   url           String
@@ -36,20 +29,24 @@ model Project {
   image         String   @default("")
   order         Int      @default(0)
   createdAt     DateTime @default(now())
+
+  @@index([order])
 }
 
 model Skills {
-  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  id          String   @id @default(cuid())
   name        String
   description String
-  image       String 
-  order       Int    @default(0)
+  image       String
+  order       Int      @default(0)
   createdAt   DateTime @default(now())
+
+  @@index([order])
 }
 
 model Certificates {
-  id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  order         Int
+  id            String   @id @default(cuid())
+  order         Int      @default(0)
   title         String
   institution   String?
   description   String?
@@ -58,4 +55,6 @@ model Certificates {
   languages     String[]
   credentialUrl String?
   createdAt     DateTime @default(now())
+
+  @@index([order])
 }
