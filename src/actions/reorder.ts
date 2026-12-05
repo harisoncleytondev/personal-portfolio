@@ -1,39 +1,27 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { verifyAuth } from "./auth";
 import { revalidateTag } from "next/cache";
-
-type EntityType = "project" | "skill" | "certificate";
+import { verifyServerAuth } from "@/lib/auth/jwt";
+import { reorderItemsSchema } from "@/lib/validations/reorder";
+import { PORTFOLIO_CACHE_TAG } from "@/services/portfolio.service";
+import { reorderItemsService } from "@/services/reorder.service";
+import type { ActionResult } from "@/types/action-result";
+import type { ReorderEntityType, ReorderItemDTO } from "@/types/portfolio";
 
 export async function reorderItems(
-  items: { id: string; order: number }[],
-  type: EntityType
-) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+  items: ReorderItemDTO[],
+  type: ReorderEntityType
+): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  const modelMap: Record<EntityType, any> = {
-    project: prisma.project,
-    skill: prisma.skills,
-    certificate: prisma.certificates,
-  };
-
-  const model = modelMap[type];
-  if (!model) {
-    return { success: false, error: "Tipo inválido." } as const;
+  const parsed = reorderItemsSchema.safeParse({ items, type });
+  if (!parsed.success) {
+    return { success: false, error: "Tipo ou itens inválidos." };
   }
 
-  await Promise.all(
-    items.map((item) =>
-      model.update({
-        where: { id: item.id },
-        data: { order: item.order },
-      })
-    )
-  );
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  await reorderItemsService(parsed.data.items, parsed.data.type);
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }

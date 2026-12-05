@@ -1,50 +1,76 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { verifyAuth } from "./auth";
 import { revalidateTag } from "next/cache";
+import { verifyServerAuth } from "@/lib/auth/jwt";
+import {
+  createCertificateSchema,
+  updateCertificateSchema,
+} from "@/lib/validations/certificate";
+import {
+  createCertificateService,
+  deleteCertificateService,
+  updateCertificateService,
+} from "@/services/certificate.service";
+import { PORTFOLIO_CACHE_TAG } from "@/services/portfolio.service";
+import type { ActionResult } from "@/types/action-result";
 
-export async function createCertificate(data: Record<string, unknown>) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function createCertificate(
+  data: Record<string, unknown>
+): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  await prisma.certificates.create({ data: data as any });
+  const parsed = createCertificateSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Dados inválidos",
+      errors: parsed.error.flatten().fieldErrors,
+    };
+  }
 
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  await createCertificateService(parsed.data);
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
 
-export async function updateCertificate(id: string, data: Record<string, unknown>) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function updateCertificate(
+  id: string,
+  data: Record<string, unknown>
+): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  const existing = await prisma.certificates.findUnique({ where: { id } });
-  if (!existing) {
-    return { success: false, error: "Certificado não encontrado." } as const;
+  const parsed = updateCertificateSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Dados inválidos",
+      errors: parsed.error.flatten().fieldErrors,
+    };
   }
 
-  await prisma.certificates.update({
-    where: { id },
-    data: data as any,
-  });
+  const result = await updateCertificateService(id, parsed.data);
+  if (!result.found) {
+    return { success: false, error: "Certificado não encontrado." };
+  }
 
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
 
-export async function deleteCertificate(id: string) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function deleteCertificate(id: string): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
   if (!id) {
-    return { success: false, error: "ID é obrigatório" } as const;
+    return { success: false, error: "ID é obrigatório" };
   }
 
-  await prisma.certificates.delete({ where: { id } });
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  await deleteCertificateService(id);
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }

@@ -1,19 +1,19 @@
-import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { getPresignedUrl } from "@/lib/minio";
+import { storageProvider } from "@/lib/storage/minio";
+import { getCvSettingsService } from "@/services/settings.service";
+
+const MAX_STORAGE_KEY_LENGTH = 200;
 
 export async function GET() {
   try {
-    const settings = await prisma.settings.findUnique({
-      where: { id: "main" },
-    });
+    const settings = await getCvSettingsService();
 
     if (!settings?.cv) {
       return new NextResponse("Currículo não encontrado", { status: 404 });
     }
 
-    if (settings.cv.length < 200) {
-      const url = await getPresignedUrl(settings.cv);
+    if (settings.cv.length < MAX_STORAGE_KEY_LENGTH) {
+      const url = await storageProvider.getPresignedUrl(settings.cv);
       return NextResponse.redirect(url);
     }
 
@@ -26,7 +26,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error(error);
+    console.error("Failed to download CV:", error);
     return new NextResponse("Erro interno", { status: 500 });
   }
 }

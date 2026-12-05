@@ -1,0 +1,58 @@
+import { unstable_cache } from "next/cache";
+import { prisma } from "@/lib/db/prisma";
+import { storageProvider } from "@/lib/storage/minio";
+import type { PortfolioData } from "@/types/portfolio";
+
+export const PORTFOLIO_CACHE_TAG = "loading-infos";
+const PORTFOLIO_REVALIDATE_SECONDS = 300;
+const MAX_STORAGE_KEY_LENGTH = 200;
+
+async function resolvePresignedUrl(key: string | null | undefined): Promise<string | null> {
+  if (!key || key.length >= MAX_STORAGE_KEY_LENGTH) return null;
+  try {
+    return await storageProvider.getPresignedUrl(key);
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPortfolioDataUncached(): Promise<PortfolioData> {
+  const [projects, skills, certificates, settings] = await Promise.all([
+    prisma.project.findMany({ orderBy: { order: "asc" } }),
+    prisma.skills.findMany({ orderBy: { order: "asc" } }),
+    prisma.certificates.findMany({ orderBy: { order: "asc" } }),
+    prisma.settings.findFirst(),
+  ]);
+
+  const [projectsWithUrls, skillsWithUrls, cvUrl] = await Promise.all([
+    Promise.all(
+      projects.map(async (project) => ({
+        ...project,
+        imageUrl: await resolvePresignedUrl(project.image),
+      }))
+    ),
+    Promise.all(
+      skills.map(async (skill) => ({
+        ...skill,
+        imageUrl: await resolvePresignedUrl(skill.image),
+      }))
+    ),
+    resolvePresignedUrl(settings?.cv),
+  ]);
+
+  return {
+    settings: settings ? { ...settings, cvUrl } : null,
+    projects: projectsWithUrls,
+    skills: skillsWithUrls,
+    certificates,
+  };
+}
+
+export const getPortfolioData = unstable_cache(
+  fetchPortfolioDataUncached,
+  ["portfolio-data"],
+  {
+    tags: [PORTFOLIO_CACHE_TAG],
+    revalidate: PORTFOLIO_REVALIDATE_SECONDS,
+  }
+);

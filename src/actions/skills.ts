@@ -1,78 +1,79 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { uploadBase64, deleteFile } from "@/lib/minio";
-import { verifyAuth } from "./auth";
 import { revalidateTag } from "next/cache";
+import { verifyServerAuth } from "@/lib/auth/jwt";
+import { createSkillSchema, updateSkillSchema } from "@/lib/validations/skill";
+import { PORTFOLIO_CACHE_TAG } from "@/services/portfolio.service";
+import {
+  createSkillService,
+  deleteSkillService,
+  updateSkillService,
+} from "@/services/skill.service";
+import type { ActionResult } from "@/types/action-result";
 
-export async function createSkill(data: { name: string; description: string; image: string }) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function createSkill(data: {
+  name: string;
+  description: string;
+  image: string;
+}): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  if (!data.name || !data.description || !data.image) {
-    return { success: false, error: "name, description e image são obrigatórios" } as const;
+  const parsed = createSkillSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "name, description e image são obrigatórios",
+      errors: parsed.error.flatten().fieldErrors,
+    };
   }
 
-  const filename = await uploadBase64(data.image, "skill");
-
-  const maxOrder = await prisma.skills.aggregate({ _max: { order: true } });
-
-  await prisma.skills.create({
-    data: { name: data.name, description: data.description, image: filename, order: (maxOrder._max.order ?? -1) + 1 },
-  });
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  await createSkillService(parsed.data);
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
 
-export async function updateSkill(id: string, data: { name?: string; description?: string; image?: string }) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function updateSkill(
+  id: string,
+  data: { name?: string; description?: string; image?: string }
+): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  const existing = await prisma.skills.findUnique({ where: { id } });
-  if (!existing) {
-    return { success: false, error: "Habilidade não encontrada." } as const;
+  const parsed = updateSkillSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Dados inválidos",
+      errors: parsed.error.flatten().fieldErrors,
+    };
   }
 
-  let image = existing.image;
-
-  if (data.image && data.image.length > 100) {
-    if (existing.image && existing.image.length < 200) {
-      await deleteFile(existing.image).catch(() => {});
-    }
-    image = await uploadBase64(data.image, "skill");
+  const result = await updateSkillService(id, parsed.data);
+  if (!result.found) {
+    return { success: false, error: "Habilidade não encontrada." };
   }
 
-  await prisma.skills.update({
-    where: { id },
-    data: { name: data.name, description: data.description, image } as any,
-  });
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
 
-export async function deleteSkill(id: string) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function deleteSkill(id: string): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
   if (!id) {
-    return { success: false, error: "ID é obrigatório" } as const;
+    return { success: false, error: "ID é obrigatório" };
   }
 
-  const skill = await prisma.skills.findUnique({ where: { id } });
-  if (!skill) {
-    return { success: false, error: "Habilidade não encontrada." } as const;
+  const result = await deleteSkillService(id);
+  if (!result.found) {
+    return { success: false, error: "Habilidade não encontrada." };
   }
 
-  if (skill.image && skill.image.length < 200) {
-    await deleteFile(skill.image).catch(() => {});
-  }
-
-  await prisma.skills.delete({ where: { id } });
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }

@@ -1,43 +1,42 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { uploadBase64 } from "@/lib/minio";
-import { verifyAuth } from "./auth";
 import { revalidateTag } from "next/cache";
+import { verifyServerAuth } from "@/lib/auth/jwt";
+import { saveSettingsSchema } from "@/lib/validations/settings";
+import { PORTFOLIO_CACHE_TAG } from "@/services/portfolio.service";
+import {
+  saveSettingsService,
+  toggleMaintenanceService,
+} from "@/services/settings.service";
+import type { ActionResult } from "@/types/action-result";
 
-export async function saveSettings(data: Record<string, unknown>) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function saveSettings(
+  data: Record<string, unknown>
+): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  let cv = data.cv as string | undefined;
-
-  if (cv && cv.length > 100) {
-    const filename = await uploadBase64(cv, "cv");
-    data.cv = filename;
+  const parsed = saveSettingsSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Dados inválidos",
+      errors: parsed.error.flatten().fieldErrors,
+    };
   }
 
-  await prisma.settings.upsert({
-    where: { id: "main" },
-    update: data as any,
-    create: { id: "main", ...data } as any,
-  });
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  await saveSettingsService(parsed.data);
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
 
-export async function toggleMaintenance(value: boolean) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function toggleMaintenance(value: boolean): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  await prisma.settings.upsert({
-    where: { id: "main" },
-    update: { maintenance: value },
-    create: { id: "main", maintenance: value },
-  });
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  await toggleMaintenanceService(value);
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }

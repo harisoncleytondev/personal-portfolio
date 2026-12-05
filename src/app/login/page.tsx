@@ -1,35 +1,35 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { FaServer, FaLock, FaUser, FaWifi } from "react-icons/fa";
-import { NextRequestLoginDTO } from "../api/login/route";
-import { useLogin } from "@/hooks/useLogin";
+import type { FormEvent } from "react";
+import { FaLock, FaServer, FaUser, FaWifi } from "react-icons/fa";
+import { toast } from "sonner";
+import { useLogin } from "@/hooks/use-login";
+import type { LoginDTO } from "@/types/portfolio";
 
-const LoginPage = () => {
-  const { mutate } = useLogin();
+export default function LoginPage() {
+  const { mutate, isPending } = useLogin();
   const router = useRouter();
 
-  const handleSubmit = (e: any) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+    const formData = new FormData(e.currentTarget);
 
-    const data: NextRequestLoginDTO = {
-      username: formData.get("username") as string,
-      password: formData.get("password") as string,
+    const data: LoginDTO = {
+      username: String(formData.get("username") || ""),
+      password: String(formData.get("password") || ""),
     };
 
     mutate(data, {
       onSuccess: () => router.push("/dashboard"),
-      onError: () => alert("Você não tem acesso."),
+      onError: () => toast.error("Você não tem acesso."),
     });
   };
 
   return (
     <div className="min-h-screen w-full bg-light-gray flex items-center justify-center p-4 transition-colors duration-300 font-secondary text-dark-gray">
       <div className="w-full max-w-md bg-[var(--color-card)] rounded shadow-2xl border border-gray/20 overflow-hidden relative">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-secondary via-primary to-secondary animate-pulse"></div>
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-secondary via-primary to-secondary animate-pulse" />
 
         <div className="bg-light-gray/50 border-b border-gray/10 p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -56,6 +56,7 @@ const LoginPage = () => {
             <input
               type="text"
               name="username"
+              required
               className="w-full bg-light-gray p-3 rounded border border-gray/10 outline-none text-sm font-secondary text-dark-gray focus:border-secondary focus:ring-1 focus:ring-secondary transition-all placeholder:text-gray/40"
               placeholder="username"
               autoComplete="off"
@@ -69,18 +70,21 @@ const LoginPage = () => {
             <input
               type="password"
               name="password"
+              required
               className="w-full bg-light-gray p-3 rounded border border-gray/10 outline-none text-sm font-secondary text-dark-gray focus:border-secondary focus:ring-1 focus:ring-secondary transition-all placeholder:text-gray/40"
               placeholder="••••••••"
             />
           </div>
 
-          <button className="mt-4 w-full bg-secondary text-white py-3 rounded shadow-lg hover:bg-primary hover:shadow-xl hover:-translate-y-1 transition-all duration-300 font-primary font-bold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+          <button
+            type="submit"
+            disabled={isPending}
+            className="mt-4 w-full bg-secondary text-white py-3 rounded shadow-lg hover:bg-primary hover:shadow-xl hover:-translate-y-1 transition-all duration-300 font-primary font-bold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          >
             Autenticar
           </button>
         </form>
       </div>
     </div>
   );
-};
-
-export default LoginPage;
+}

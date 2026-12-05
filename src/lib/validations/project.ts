@@ -9,9 +9,12 @@ export const createProjectSchema = z.object({
   image: z.string().optional(),
 });
 
+export const updateProjectSchema = createProjectSchema.partial();
+
 export const deleteProjectSchema = z.object({
   id: z.string().min(1, "ID é obrigatório"),
 });
 
 export type CreateProjectDTO = z.infer<typeof createProjectSchema>;
+export type UpdateProjectDTO = z.infer<typeof updateProjectSchema>;
 export type DeleteProjectDTO = z.infer<typeof deleteProjectSchema>;

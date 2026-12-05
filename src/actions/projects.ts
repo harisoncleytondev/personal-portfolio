@@ -1,87 +1,82 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { createProjectSchema, deleteProjectSchema } from "@/lib/validations/project";
-import { uploadBase64, deleteFile } from "@/lib/minio";
-import { verifyAuth } from "./auth";
 import { revalidateTag } from "next/cache";
+import { verifyServerAuth } from "@/lib/auth/jwt";
+import {
+  createProjectSchema,
+  deleteProjectSchema,
+  updateProjectSchema,
+} from "@/lib/validations/project";
+import { PORTFOLIO_CACHE_TAG } from "@/services/portfolio.service";
+import {
+  createProjectService,
+  deleteProjectService,
+  updateProjectService,
+} from "@/services/project.service";
+import type { ActionResult } from "@/types/action-result";
 
-export async function createProject(data: Record<string, unknown>) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function createProject(
+  data: Record<string, unknown>
+): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
   const parsed = createProjectSchema.safeParse(data);
   if (!parsed.success) {
-    return { success: false, error: "Dados inválidos", errors: parsed.error.flatten().fieldErrors } as const;
+    return {
+      success: false,
+      error: "Dados inválidos",
+      errors: parsed.error.flatten().fieldErrors,
+    };
   }
 
-  const { image: imageBase64, ...projectData } = parsed.data;
-  let image = "";
-
-  if (imageBase64) {
-    image = await uploadBase64(imageBase64, "project");
-  }
-
-  const maxOrder = await prisma.project.aggregate({ _max: { order: true } });
-
-  await prisma.project.create({
-    data: { ...projectData, image, order: (maxOrder._max.order ?? -1) + 1 },
-  });
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  await createProjectService(parsed.data);
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
 
-export async function updateProject(id: string, data: Record<string, unknown>) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function updateProject(
+  id: string,
+  data: Record<string, unknown>
+): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
-  const existing = await prisma.project.findUnique({ where: { id } });
-  if (!existing) {
-    return { success: false, error: "Projeto não encontrado." } as const;
+  const parsed = updateProjectSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Dados inválidos",
+      errors: parsed.error.flatten().fieldErrors,
+    };
   }
 
-  const { image: imageBase64, ...projectData } = data;
-  let image = existing.image;
-
-  if (imageBase64 && typeof imageBase64 === "string" && imageBase64.length > 100) {
-    if (existing.image && existing.image.length < 200) {
-      await deleteFile(existing.image).catch(() => {});
-    }
-    image = await uploadBase64(imageBase64, "project");
+  const result = await updateProjectService(id, parsed.data);
+  if (!result.found) {
+    return { success: false, error: "Projeto não encontrado." };
   }
 
-  await prisma.project.update({
-    where: { id },
-    data: { ...projectData, image } as any,
-  });
-
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
 
-export async function deleteProject(id: string) {
-  if (!(await verifyAuth())) {
-    return { success: false, error: "Não autorizado." } as const;
+export async function deleteProject(id: string): Promise<ActionResult> {
+  if (!(await verifyServerAuth())) {
+    return { success: false, error: "Não autorizado." };
   }
 
   const parsed = deleteProjectSchema.safeParse({ id });
   if (!parsed.success) {
-    return { success: false, error: "ID inválido" } as const;
+    return { success: false, error: "ID inválido" };
   }
 
-  const project = await prisma.project.findUnique({ where: { id: parsed.data.id } });
-  if (!project) {
-    return { success: false, error: "Projeto não encontrado." } as const;
+  const result = await deleteProjectService(parsed.data.id);
+  if (!result.found) {
+    return { success: false, error: "Projeto não encontrado." };
   }
 
-  if (project.image && project.image.length < 200) {
-    await deleteFile(project.image).catch(() => {});
-  }
-
-  await prisma.project.delete({ where: { id: parsed.data.id } });
-  revalidateTag("loading-infos", "max");
-  return { success: true } as const;
+  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  return { success: true };
 }
