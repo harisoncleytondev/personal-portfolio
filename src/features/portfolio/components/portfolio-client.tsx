@@ -50,13 +50,15 @@ export function PortfolioClient({ initialData }: PortfolioClientProps) {
         linkedin={settings.linkedin}
       />
 
-      <HeroSection />
+      <main>
+        <HeroSection />
 
-      <SkillsSection technologies={skills} />
+        <SkillsSection technologies={skills} />
 
-      <ProjectsSection projects={projects} />
+        <ProjectsSection projects={projects} />
 
-      <CertificatesSection certificates={certificates} />
+        <CertificatesSection certificates={certificates} />
+      </main>
 
       <FooterSection
         email={settings.email}

@@ -18,7 +18,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
     >
       <div className="max-w-6xl mx-auto">
         <div className="mb-12 max-w-2xl">
-          <p className="font-mono text-xs text-[#7c3aed] mb-2">
+          <p className="font-mono text-xs text-[#a78bfa] mb-2">
             ~/portfolio/projects
           </p>
           <h2 className="font-sans text-3xl sm:text-4xl font-bold text-[#ececf2] tracking-tight">

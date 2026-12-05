@@ -58,7 +58,7 @@ export function FooterSection({
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2 flex flex-col justify-between gap-8">
             <div>
-              <p className="font-mono text-xs text-[#7c3aed] mb-2">
+              <p className="font-mono text-xs text-[#a78bfa] mb-2">
                 ~/portfolio/contact
               </p>
               <h2 className="font-sans text-3xl sm:text-4xl font-bold text-[#ececf2] tracking-tight">
@@ -76,7 +76,7 @@ export function FooterSection({
                   <FaEnvelope className="text-[#7c3aed] text-base" />
                 </div>
                 <div className="min-w-0">
-                  <span className="font-mono text-[11px] text-[#5c5c76]">
+                  <span className="font-mono text-[11px] text-[#8b8ba7]">
                     email
                   </span>
                   <p className="font-mono text-sm text-[#ececf2] truncate">
@@ -189,7 +189,7 @@ export function FooterSection({
           </form>
         </div>
 
-        <div className="mt-16 pt-6 border-t border-[#1d1d2e] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-[#5c5c76]">
+        <div className="mt-16 pt-6 border-t border-[#1d1d2e] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-[#8b8ba7]">
           <p>
             <span className="text-[#7c3aed]">©</span> {new Date().getFullYear()}{" "}
             Harison Cleyton
